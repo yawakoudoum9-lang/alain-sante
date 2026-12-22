@@ -10,6 +10,7 @@ header{background:#0a7a5c;color:white;text-align:center;padding:20px}
 section{display:none;padding:20px}
 section.actif{display:block}
 .carte{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #ddd}
+.carte a{color:#0a7a5c;text-decoration:none;font-weight:bold}
 input{width:90%;padding:12px;margin:8px 0;font-size:18px;border:1px solid #ccc;border-radius:10px}
 button{background:#0a7a5c;color:white;border:0;padding:13px 20px;border-radius:10px;font-size:17px;width:100%}
 nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #ccc}
@@ -21,14 +22,14 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 <header><h1>❤️ Alain Santé</h1><p>Ta santé, simplement</p></header>
 
 <section id="accueil" class="actif">
-<div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire le blog, Tension pour enregistrer, Rappel pour tes médicaments, Journées Santé pour les journées spéciales.</p></div>
+<div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire mon blog, Tension, Rappel, ou Journées Santé.</p></div>
 </section>
 
 <section id="articles">
 <h2>📰 Articles - Mon Blog</h2>
-<div class="carte"><h3>Boire de l'eau chaque jour</h3><p>Bois au moins 1,5 litre d'eau par jour pour protéger tes reins et éviter la fatigue.</p></div>
-<div class="carte"><h3>Marcher 30 minutes</h3><p>La marche aide le cœur, la tension et le sucre dans le sang.</p></div>
-<div class="carte"><h3>Moins de sel</h3><p>Trop de sel fait monter la tension. Goûte avant d'ajouter du sel.</p></div>
+<p>Clique sur un article, ça t'amène sur mon blog pour lire.</p>
+<div id="listeArticles"><div class="carte">Chargement des articles...</div></div>
+<div class="carte"><a href="https://alainsanteworld.blogspot.com" target="_blank">👉 Ouvrir tout mon blog</a></div>
 </section>
 
 <section id="tension">
@@ -85,12 +86,22 @@ else{txt+='C est bien, continue comme ça.';}
 document.getElementById('resultat').innerText=txt;
 }
 function saveMed(){
-let m=document.getElementById('med').value;
-let he=document.getElementById('heure').value;
 let li=document.createElement('li');
-li.innerText=m+' à '+he;
+li.innerText=document.getElementById('med').value+' à '+document.getElementById('heure').value;
 document.getElementById('listeMed').appendChild(li);
 }
+function chargerArticles(data){
+let html='';
+let posts=data.feed.entry||[];
+posts.forEach(function(p){
+let titre=p.title.$t;
+let lien='#';
+p.link.forEach(function(l){if(l.rel=='alternate')lien=l.href;});
+html+='<div class="carte"><h3>'+titre+'</h3><a href="'+lien+'" target="_blank">👉 Lire sur mon blog</a></div>';
+});
+document.getElementById('listeArticles').innerHTML=html||'<div class="carte">Aucun article trouvé.</div>';
+}
 </script>
+<script src="https://alainsanteworld.blogspot.com/feeds/posts/default?alt=json-in-script&callback=chargerArticles&max-results=20"></script>
 </body>
 </html>
