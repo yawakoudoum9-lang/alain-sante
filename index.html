@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alain Santé</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eef7f2;color:#123}
+header{background:#0a7a4b;color:#fff;padding:28px 18px;text-align:center}
+main{max-width:700px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0002}
+input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #bbb;font-size:16px;box-sizing:border-box}
+button{background:#0a7a4b;color:#fff;border:0;font-weight:bold}
+small{color:#555}
+</style></head><body>
+<header><h1>❤️ Alain Santé</h1><p>Votre santé, notre priorité</p></header>
+<main>
+<section class="card"><h2>🩺 Ma tension</h2>
+<input id="sys" type="number" placeholder="Tension haute, ex : 12">
+<input id="dia" type="number" placeholder="Tension basse, ex : 8">
+<button onclick="saveBP()">Enregistrer</button><p id="bp"></p></section>
+
+<section class="card"><h2>💊 Rappel médicament</h2>
+<input id="med" placeholder="Nom du médicament">
+<input id="time" type="time">
+<button onclick="saveMed()">Enregistrer le rappel</button><p id="medOut"></p></section>
+
+<section class="card"><h2>📚 Conseils santé</h2>
+<p><b>Boire de l'eau :</b> buvez régulièrement dans la journée.</p>
+<p><b>Bouger :</b> marchez au moins 30 minutes par jour si possible.</p>
+<p><b>Manger équilibré :</b> légumes, fruits, moins de sel et de sucre.</p>
+<p><small>Ces conseils ne remplacent pas un médecin. En cas de malaise, allez au centre de santé le plus proche.</small></p>
+</section>
+</main>
+<script>
+function saveBP(){let s=sys.value,d=dia.value;if(!s||!d)return alert("Écris les deux chiffres");
+let t=new Date().toLocaleString();localStorage.setItem("bp",s+"/"+d+" le "+t);showBP();}
+function showBP(){let v=localStorage.getItem("bp");if(v)bp.textContent="Dernière tension : "+v;}
+function saveMed(){if(!med.value||!time.value)return alert("Écris le médicament et l'heure");
+let v=med.value+" à "+time.value;localStorage.setItem("med",v);showMed();}
+function showMed(){let v=localStorage.getItem("med");if(v)medOut.textContent="Rappel : "+v;}
+showBP();showMed();
+</script></body></html>
