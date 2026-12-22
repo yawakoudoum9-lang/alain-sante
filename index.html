@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alain Santé</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7a5c">
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f4f8f7;padding-bottom:80px}
 header{background:#0a7a5c;color:white;text-align:center;padding:20px}
@@ -15,6 +17,7 @@ section.actif{display:block}
 .date{color:#777;font-size:14px}
 input{width:90%;padding:12px;margin:8px 0;font-size:18px;border:1px solid #ccc;border-radius:10px}
 button{background:#0a7a5c;color:white;border:0;padding:13px 20px;border-radius:10px;font-size:17px;width:100%;margin-top:8px}
+#btnInstall{background:#ff8c00;display:none}
 nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #ccc}
 nav button{background:white;color:#333;font-size:12px;padding:10px 2px;border-radius:0;margin:0}
 nav button.actif{color:#0a7a5c;font-weight:bold}
@@ -25,6 +28,7 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 
 <section id="accueil" class="actif">
 <div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire mon blog, Tension, Rappel, ou Journées Santé.</p>
+<button id="btnInstall" onclick="installer()">📲 Installer l'application</button>
 <button onclick="activerNotif()">🔔 Activer les notifications</button>
 <p id="notifTxt"></p></div>
 </section>
@@ -42,8 +46,7 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 <input id="haut" type="number" placeholder="Chiffre du haut, ex: 12">
 <input id="bas" type="number" placeholder="Chiffre du bas, ex: 8">
 <button onclick="saveTension()">Enregistrer</button>
-<p id="resultat"></p>
-<ul id="historique"></ul>
+<p id="resultat"></p><ul id="historique"></ul>
 </div>
 </section>
 
@@ -75,6 +78,16 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 </nav>
 
 <script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){
+e.preventDefault();installEvent=e;
+document.getElementById('btnInstall').style.display='block';
+});
+function installer(){
+if(installEvent){installEvent.prompt();}
+else{alert('Clique les trois points en haut de Chrome, puis Installer l application ou Ajouter à l écran d accueil.');}
+}
 function show(id,btn){
 document.querySelectorAll('section').forEach(s=>s.classList.remove('actif'));
 document.getElementById(id).classList.add('actif');
@@ -84,7 +97,7 @@ btn.classList.add('actif');window.scrollTo(0,0);
 function activerNotif(){
 if(!('Notification' in window)){document.getElementById('notifTxt').innerText='Ton téléphone ne permet pas les notifications ici.';return;}
 Notification.requestPermission().then(function(p){
-document.getElementById('notifTxt').innerText=(p=='granted')?'✅ Notifications activées !':'Notifications refusées. Autorise-les dans le téléphone.';
+document.getElementById('notifTxt').innerText=(p=='granted')?'✅ Notifications activées !':'Notifications refusées.';
 if(p=='granted')new Notification('Alain Santé',{body:'Notifications activées, bienvenue !'});
 });
 }
@@ -94,12 +107,10 @@ alert(titre+'\n'+texte);
 }
 function saveTension(){
 let h=document.getElementById('haut').value,b=document.getElementById('bas').value;
-let ligne=new Date().toLocaleDateString()+' : '+h+' / '+b;
-let hist=JSON.parse(localStorage.getItem('tensions')||'[]');hist.unshift(ligne);
+let hist=JSON.parse(localStorage.getItem('tensions')||'[]');
+hist.unshift(new Date().toLocaleDateString()+' : '+h+' / '+b);
 localStorage.setItem('tensions',JSON.stringify(hist));afficherTensions();
-let txt='Tension enregistrée : '+h+' / '+b+'. ';
-txt+=(h>=14||b>=9)?'Attention, c est élevé. Repose-toi et remesure. Si ça reste haut, va au centre de santé.':'C est bien, continue comme ça.';
-document.getElementById('resultat').innerText=txt;
+document.getElementById('resultat').innerText='Tension enregistrée : '+h+' / '+b+'. '+((h>=14||b>=9)?'Attention, c est élevé. Repose-toi et remesure. Si ça reste haut, va au centre de santé.':'C est bien, continue comme ça.');
 }
 function afficherTensions(){
 let hist=JSON.parse(localStorage.getItem('tensions')||'[]');
@@ -110,7 +121,7 @@ function saveMed(){
 let meds=JSON.parse(localStorage.getItem('meds')||'[]');
 meds.push({nom:document.getElementById('med').value,heure:document.getElementById('heure').value});
 localStorage.setItem('meds',JSON.stringify(meds));afficherMeds();
-alert('Rappel ajouté. Laisse l application ouverte à cette heure pour recevoir l alerte.');
+alert('Rappel ajouté.');
 }
 function afficherMeds(){
 let meds=JSON.parse(localStorage.getItem('meds')||'[]');
@@ -120,8 +131,7 @@ afficherMeds();
 setInterval(function(){
 let now=new Date();
 let hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-let meds=JSON.parse(localStorage.getItem('meds')||'[]');
-meds.forEach(function(m){
+JSON.parse(localStorage.getItem('meds')||'[]').forEach(function(m){
 if(m.heure==hh && localStorage.getItem('dernierRappel')!=hh+m.nom){
 localStorage.setItem('dernierRappel',hh+m.nom);
 notifier('💊 Rappel médicament','C est l heure de prendre : '+m.nom);
@@ -136,8 +146,7 @@ c.style.display=c.innerText.toLowerCase().includes(mot)?'block':'none';
 function chargerArticles(data){
 let html='',posts=data.feed.entry||[];
 if(posts.length){
-let dernier=posts[0].title.$t;
-let ancien=localStorage.getItem('dernierArticle');
+let dernier=posts[0].title.$t,ancien=localStorage.getItem('dernierArticle');
 if(ancien && ancien!=dernier){notifier('📰 Nouvel article Alain Santé',dernier);}
 localStorage.setItem('dernierArticle',dernier);
 }
@@ -145,12 +154,10 @@ posts.forEach(function(p){
 let titre=p.title.$t,lien='#';
 p.link.forEach(function(l){if(l.rel=='alternate')lien=l.href;});
 let date=new Date(p.published.$t).toLocaleDateString('fr-FR');
-let resume='';
-if(p.summary)resume=p.summary.$t.replace(/<[^>]*>/g,'').substring(0,140)+'...';
+let resume=p.summary?p.summary.$t.replace(/<[^>]*>/g,'').substring(0,140)+'...':'';
 let photo='';
 if(p.media$thumbnail){
-let src=p.media$thumbnail.url.replace('/s72-c/','/w640-h400-c/');
-photo='<a href="'+lien+'" target="_blank"><img src="'+src+'"></a>';
+photo='<a href="'+lien+'" target="_blank"><img src="'+p.media$thumbnail.url.replace('/s72-c/','/w640-h400-c/')+'"></a>';
 }
 html+='<div class="carte article">'+photo+'<p class="date">📅 '+date+'</p><h3>'+titre+'</h3><p>'+resume+'</p><a href="'+lien+'" target="_blank">👉 Lire sur mon blog</a></div>';
 });
