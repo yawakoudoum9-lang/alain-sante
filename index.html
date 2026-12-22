@@ -9,12 +9,14 @@ body{font-family:Arial,sans-serif;margin:0;background:#f4f8f7;padding-bottom:80p
 header{background:#0a7a5c;color:white;text-align:center;padding:20px}
 section{display:none;padding:20px}
 section.actif{display:block}
-.carte{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #ddd}
+.carte{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #ddd;overflow:hidden}
+.carte img{width:100%;border-radius:10px;margin-bottom:10px}
 .carte a{color:#0a7a5c;text-decoration:none;font-weight:bold}
+.date{color:#777;font-size:14px}
 input{width:90%;padding:12px;margin:8px 0;font-size:18px;border:1px solid #ccc;border-radius:10px}
-button{background:#0a7a5c;color:white;border:0;padding:13px 20px;border-radius:10px;font-size:17px;width:100%}
+button{background:#0a7a5c;color:white;border:0;padding:13px 20px;border-radius:10px;font-size:17px;width:100%;margin-top:8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #ccc}
-nav button{background:white;color:#333;font-size:12px;padding:10px 2px;border-radius:0}
+nav button{background:white;color:#333;font-size:12px;padding:10px 2px;border-radius:0;margin:0}
 nav button.actif{color:#0a7a5c;font-weight:bold}
 </style>
 </head>
@@ -22,12 +24,14 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 <header><h1>❤️ Alain Santé</h1><p>Ta santé, simplement</p></header>
 
 <section id="accueil" class="actif">
-<div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire mon blog, Tension, Rappel, ou Journées Santé.</p></div>
+<div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire mon blog, Tension, Rappel, ou Journées Santé.</p>
+<button onclick="activerNotif()">🔔 Activer les notifications</button>
+<p id="notifTxt"></p></div>
 </section>
 
 <section id="articles">
 <h2>📰 Articles - Mon Blog</h2>
-<p>Clique sur un article, ça t'amène sur mon blog pour lire.</p>
+<input id="recherche" placeholder="🔍 Rechercher un article..." oninput="filtrer()">
 <div id="listeArticles"><div class="carte">Chargement des articles...</div></div>
 <div class="carte"><a href="https://alainsanteworld.blogspot.com" target="_blank">👉 Ouvrir tout mon blog</a></div>
 </section>
@@ -39,6 +43,7 @@ nav button.actif{color:#0a7a5c;font-weight:bold}
 <input id="bas" type="number" placeholder="Chiffre du bas, ex: 8">
 <button onclick="saveTension()">Enregistrer</button>
 <p id="resultat"></p>
+<ul id="historique"></ul>
 </div>
 </section>
 
@@ -74,34 +79,84 @@ function show(id,btn){
 document.querySelectorAll('section').forEach(s=>s.classList.remove('actif'));
 document.getElementById(id).classList.add('actif');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('actif'));
-btn.classList.add('actif');
-window.scrollTo(0,0);
+btn.classList.add('actif');window.scrollTo(0,0);
+}
+function activerNotif(){
+if(!('Notification' in window)){document.getElementById('notifTxt').innerText='Ton téléphone ne permet pas les notifications ici.';return;}
+Notification.requestPermission().then(function(p){
+document.getElementById('notifTxt').innerText=(p=='granted')?'✅ Notifications activées !':'Notifications refusées. Autorise-les dans le téléphone.';
+if(p=='granted')new Notification('Alain Santé',{body:'Notifications activées, bienvenue !'});
+});
+}
+function notifier(titre,texte){
+if('Notification' in window && Notification.permission=='granted'){new Notification(titre,{body:texte});}
+alert(titre+'\n'+texte);
 }
 function saveTension(){
-let h=document.getElementById('haut').value;
-let b=document.getElementById('bas').value;
+let h=document.getElementById('haut').value,b=document.getElementById('bas').value;
+let ligne=new Date().toLocaleDateString()+' : '+h+' / '+b;
+let hist=JSON.parse(localStorage.getItem('tensions')||'[]');hist.unshift(ligne);
+localStorage.setItem('tensions',JSON.stringify(hist));afficherTensions();
 let txt='Tension enregistrée : '+h+' / '+b+'. ';
-if(h>=14||b>=9){txt+='Attention, c est élevé. Repose-toi et remesure. Si ça reste haut, va au centre de santé.';}
-else{txt+='C est bien, continue comme ça.';}
+txt+=(h>=14||b>=9)?'Attention, c est élevé. Repose-toi et remesure. Si ça reste haut, va au centre de santé.':'C est bien, continue comme ça.';
 document.getElementById('resultat').innerText=txt;
 }
+function afficherTensions(){
+let hist=JSON.parse(localStorage.getItem('tensions')||'[]');
+document.getElementById('historique').innerHTML=hist.map(x=>'<li>'+x+'</li>').join('');
+}
+afficherTensions();
 function saveMed(){
-let li=document.createElement('li');
-li.innerText=document.getElementById('med').value+' à '+document.getElementById('heure').value;
-document.getElementById('listeMed').appendChild(li);
+let meds=JSON.parse(localStorage.getItem('meds')||'[]');
+meds.push({nom:document.getElementById('med').value,heure:document.getElementById('heure').value});
+localStorage.setItem('meds',JSON.stringify(meds));afficherMeds();
+alert('Rappel ajouté. Laisse l application ouverte à cette heure pour recevoir l alerte.');
+}
+function afficherMeds(){
+let meds=JSON.parse(localStorage.getItem('meds')||'[]');
+document.getElementById('listeMed').innerHTML=meds.map(m=>'<li>💊 '+m.nom+' à '+m.heure+'</li>').join('');
+}
+afficherMeds();
+setInterval(function(){
+let now=new Date();
+let hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+let meds=JSON.parse(localStorage.getItem('meds')||'[]');
+meds.forEach(function(m){
+if(m.heure==hh && localStorage.getItem('dernierRappel')!=hh+m.nom){
+localStorage.setItem('dernierRappel',hh+m.nom);
+notifier('💊 Rappel médicament','C est l heure de prendre : '+m.nom);
+}});
+},20000);
+function filtrer(){
+let mot=document.getElementById('recherche').value.toLowerCase();
+document.querySelectorAll('.article').forEach(function(c){
+c.style.display=c.innerText.toLowerCase().includes(mot)?'block':'none';
+});
 }
 function chargerArticles(data){
-let html='';
-let posts=data.feed.entry||[];
+let html='',posts=data.feed.entry||[];
+if(posts.length){
+let dernier=posts[0].title.$t;
+let ancien=localStorage.getItem('dernierArticle');
+if(ancien && ancien!=dernier){notifier('📰 Nouvel article Alain Santé',dernier);}
+localStorage.setItem('dernierArticle',dernier);
+}
 posts.forEach(function(p){
-let titre=p.title.$t;
-let lien='#';
+let titre=p.title.$t,lien='#';
 p.link.forEach(function(l){if(l.rel=='alternate')lien=l.href;});
-html+='<div class="carte"><h3>'+titre+'</h3><a href="'+lien+'" target="_blank">👉 Lire sur mon blog</a></div>';
+let date=new Date(p.published.$t).toLocaleDateString('fr-FR');
+let resume='';
+if(p.summary)resume=p.summary.$t.replace(/<[^>]*>/g,'').substring(0,140)+'...';
+let photo='';
+if(p.media$thumbnail){
+let src=p.media$thumbnail.url.replace('/s72-c/','/w640-h400-c/');
+photo='<a href="'+lien+'" target="_blank"><img src="'+src+'"></a>';
+}
+html+='<div class="carte article">'+photo+'<p class="date">📅 '+date+'</p><h3>'+titre+'</h3><p>'+resume+'</p><a href="'+lien+'" target="_blank">👉 Lire sur mon blog</a></div>';
 });
 document.getElementById('listeArticles').innerHTML=html||'<div class="carte">Aucun article trouvé.</div>';
 }
 </script>
-<script src="https://alainsanteworld.blogspot.com/feeds/posts/default?alt=json-in-script&callback=chargerArticles&max-results=20"></script>
+<script src="https://alainsanteworld.blogspot.com/feeds/posts/default?alt=json-in-script&callback=chargerArticles&max-results=50"></script>
 </body>
 </html>
