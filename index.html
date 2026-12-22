@@ -1,41 +1,96 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alain Santé</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#eef7f2;color:#123}
-header{background:#0a7a4b;color:#fff;padding:28px 18px;text-align:center}
-main{max-width:700px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0002}
-input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #bbb;font-size:16px;box-sizing:border-box}
-button{background:#0a7a4b;color:#fff;border:0;font-weight:bold}
-small{color:#555}
-</style></head><body>
-<header><h1>❤️ Alain Santé</h1><p>Votre santé, notre priorité</p></header>
-<main>
-<section class="card"><h2>🩺 Ma tension</h2>
-<input id="sys" type="number" placeholder="Tension haute, ex : 12">
-<input id="dia" type="number" placeholder="Tension basse, ex : 8">
-<button onclick="saveBP()">Enregistrer</button><p id="bp"></p></section>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f8f7;padding-bottom:80px}
+header{background:#0a7a5c;color:white;text-align:center;padding:20px}
+section{display:none;padding:20px}
+section.actif{display:block}
+.carte{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #ddd}
+input{width:90%;padding:12px;margin:8px 0;font-size:18px;border:1px solid #ccc;border-radius:10px}
+button{background:#0a7a5c;color:white;border:0;padding:13px 20px;border-radius:10px;font-size:17px;width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #ccc}
+nav button{background:white;color:#333;font-size:12px;padding:10px 2px;border-radius:0}
+nav button.actif{color:#0a7a5c;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>❤️ Alain Santé</h1><p>Ta santé, simplement</p></header>
 
-<section class="card"><h2>💊 Rappel médicament</h2>
-<input id="med" placeholder="Nom du médicament">
-<input id="time" type="time">
-<button onclick="saveMed()">Enregistrer le rappel</button><p id="medOut"></p></section>
-
-<section class="card"><h2>📚 Conseils santé</h2>
-<p><b>Boire de l'eau :</b> buvez régulièrement dans la journée.</p>
-<p><b>Bouger :</b> marchez au moins 30 minutes par jour si possible.</p>
-<p><b>Manger équilibré :</b> légumes, fruits, moins de sel et de sucre.</p>
-<p><small>Ces conseils ne remplacent pas un médecin. En cas de malaise, allez au centre de santé le plus proche.</small></p>
+<section id="accueil" class="actif">
+<div class="carte"><h2>Bienvenue</h2><p>Choisis en bas : Articles pour lire le blog, Tension pour enregistrer, Rappel pour tes médicaments, Journées Santé pour les journées spéciales.</p></div>
 </section>
-</main>
+
+<section id="articles">
+<h2>📰 Articles - Mon Blog</h2>
+<div class="carte"><h3>Boire de l'eau chaque jour</h3><p>Bois au moins 1,5 litre d'eau par jour pour protéger tes reins et éviter la fatigue.</p></div>
+<div class="carte"><h3>Marcher 30 minutes</h3><p>La marche aide le cœur, la tension et le sucre dans le sang.</p></div>
+<div class="carte"><h3>Moins de sel</h3><p>Trop de sel fait monter la tension. Goûte avant d'ajouter du sel.</p></div>
+</section>
+
+<section id="tension">
+<h2>🩺 Ma Tension</h2>
+<div class="carte">
+<input id="haut" type="number" placeholder="Chiffre du haut, ex: 12">
+<input id="bas" type="number" placeholder="Chiffre du bas, ex: 8">
+<button onclick="saveTension()">Enregistrer</button>
+<p id="resultat"></p>
+</div>
+</section>
+
+<section id="rappel">
+<h2>💊 Rappel Médicament</h2>
+<div class="carte">
+<input id="med" placeholder="Nom du médicament">
+<input id="heure" type="time">
+<button onclick="saveMed()">Ajouter le rappel</button>
+<ul id="listeMed"></ul>
+</div>
+</section>
+
+<section id="journees">
+<h2>📅 Journées Santé</h2>
+<div class="carte"><h3>7 avril - Journée Mondiale de la Santé</h3><p>Prends soin de ton corps : mange bien, bouge, dors bien.</p></div>
+<div class="carte"><h3>25 avril - Journée du Paludisme</h3><p>Dors sous moustiquaire imprégnée chaque nuit.</p></div>
+<div class="carte"><h3>17 mai - Journée de l'Hypertension</h3><p>Mesure ta tension, même si tu te sens bien.</p></div>
+<div class="carte"><h3>14 novembre - Journée du Diabète</h3><p>Réduis le sucre et les boissons sucrées.</p></div>
+<div class="carte"><h3>1er décembre - Journée du SIDA</h3><p>Fais le dépistage, protège-toi.</p></div>
+</section>
+
+<nav>
+<button class="actif" onclick="show('accueil',this)">🏠<br>Accueil</button>
+<button onclick="show('articles',this)">📰<br>Articles</button>
+<button onclick="show('tension',this)">🩺<br>Tension</button>
+<button onclick="show('rappel',this)">💊<br>Rappel</button>
+<button onclick="show('journees',this)">📅<br>Journées Santé</button>
+</nav>
+
 <script>
-function saveBP(){let s=sys.value,d=dia.value;if(!s||!d)return alert("Écris les deux chiffres");
-let t=new Date().toLocaleString();localStorage.setItem("bp",s+"/"+d+" le "+t);showBP();}
-function showBP(){let v=localStorage.getItem("bp");if(v)bp.textContent="Dernière tension : "+v;}
-function saveMed(){if(!med.value||!time.value)return alert("Écris le médicament et l'heure");
-let v=med.value+" à "+time.value;localStorage.setItem("med",v);showMed();}
-function showMed(){let v=localStorage.getItem("med");if(v)medOut.textContent="Rappel : "+v;}
-showBP();showMed();
-</script></body></html>
+function show(id,btn){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('actif'));
+document.getElementById(id).classList.add('actif');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('actif'));
+btn.classList.add('actif');
+window.scrollTo(0,0);
+}
+function saveTension(){
+let h=document.getElementById('haut').value;
+let b=document.getElementById('bas').value;
+let txt='Tension enregistrée : '+h+' / '+b+'. ';
+if(h>=14||b>=9){txt+='Attention, c est élevé. Repose-toi et remesure. Si ça reste haut, va au centre de santé.';}
+else{txt+='C est bien, continue comme ça.';}
+document.getElementById('resultat').innerText=txt;
+}
+function saveMed(){
+let m=document.getElementById('med').value;
+let he=document.getElementById('heure').value;
+let li=document.createElement('li');
+li.innerText=m+' à '+he;
+document.getElementById('listeMed').appendChild(li);
+}
+</script>
+</body>
+</html>
