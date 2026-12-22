@@ -1,0 +1,15 @@
+{
+  "name": "Alain Santé",
+  "short_name": "Alain Santé",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a7a5c",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2764.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    }
+  ]
+}
